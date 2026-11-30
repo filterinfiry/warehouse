@@ -16,6 +16,7 @@ builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddScoped<OrderRepository>();
 builder.Services.AddScoped<VerificationRepository>();
 builder.Services.AddScoped<PickingRepository>();
+builder.Services.AddScoped<LocationRepository>();
 
 // Origen externo de órdenes. Decidido: WEB SERVICE (HTTP/JSON).
 // Si "ExternalSource:BaseUrl" está configurado -> HttpExternalOrderSource; si no -> mock.
@@ -88,6 +89,7 @@ app.UseCors(CorsPolicy);
 app.MapOrderEndpoints();
 app.MapVerificationEndpoints();
 app.MapPickingEndpoints();
+app.MapLocationEndpoints();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", ts = DateTimeOffset.UtcNow }))
    .WithTags("Infra");

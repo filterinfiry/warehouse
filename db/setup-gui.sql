@@ -96,12 +96,40 @@ create table if not exists picking_lines (
 );
 create index if not exists ix_picking_lines_session on picking_lines(picking_session_id);
 
+-- Ubicaciones: put-away y localización por referencia.
+create table if not exists locations (
+    id          uuid primary key,
+    code        text        not null,
+    zone        text,
+    description text,
+    active      boolean     not null default true,
+    created_at  timestamptz not null default now(),
+    unique (code)
+);
+create table if not exists stock_placements (
+    id           uuid primary key,
+    location_id  uuid          not null references locations(id) on delete cascade,
+    product_code text,
+    barcode      text,
+    description  text          not null default '',
+    quantity     numeric(14,3) not null default 0,
+    unit         text,
+    created_at   timestamptz   not null default now(),
+    updated_at   timestamptz   not null default now()
+);
+create index if not exists ix_stock_placements_location on stock_placements(location_id);
+create index if not exists ix_stock_placements_product_code on stock_placements(lower(product_code));
+create index if not exists ix_stock_placements_barcode on stock_placements(lower(barcode));
+create index if not exists ix_stock_placements_description on stock_placements(lower(description));
+create unique index if not exists ux_stock_placements_slot
+    on stock_placements(location_id, lower(coalesce(product_code, '')), lower(coalesce(barcode, '')));
+
 -- Registro de migración (para que el migrador de la API no la repita).
 create table if not exists schema_migrations (
     id         text primary key,
     applied_at timestamptz not null default now()
 );
-insert into schema_migrations (id) values ('001_init.sql')
+insert into schema_migrations (id) values ('001_init.sql'), ('002_locations.sql')
 on conflict (id) do nothing;
 
 -- ===== DATOS DE EJEMPLO (borra este bloque para dejarla vacía) ===============
@@ -218,3 +246,39 @@ from o, (values
 ) as v(eref, code, barcode, descr, qty, unit);
 
 commit;
+
+-- ===== PERMISOS ==============================================================
+--  Imprescindible cuando este script se ejecuta desde un cliente gráfico
+--  (pgAdmin/DBeaver) conectado como 'postgres' u otro superusuario: en ese caso
+--  las tablas quedarían propiedad de ese rol y la API (que conecta como
+--  'warehouse') recibiría «42501: permiso denegado a la tabla ...».
+--
+--  Este bloque pasa la propiedad de las tablas a 'warehouse', le concede todos
+--  los permisos y fija los privilegios por defecto para objetos futuros. Es
+--  idempotente y no hace nada si el rol 'warehouse' no existe (p.ej. si te
+--  conectaste directamente como 'warehouse', en cuyo caso ya es el dueño).
+do $$
+declare
+    t text;
+begin
+    if not exists (select 1 from pg_roles where rolname = 'warehouse') then
+        raise notice 'Rol "warehouse" no existe: se omiten los permisos.';
+        return;
+    end if;
+
+    foreach t in array array[
+        'load_orders', 'load_order_lines',
+        'verification_sessions', 'verification_lines',
+        'picking_sessions', 'picking_lines',
+        'locations', 'stock_placements',
+        'schema_migrations'
+    ] loop
+        execute format('alter table public.%I owner to warehouse;', t);
+    end loop;
+
+    grant all on all tables    in schema public to warehouse;
+    grant all on all sequences in schema public to warehouse;
+
+    alter default privileges in schema public grant all on tables    to warehouse;
+    alter default privileges in schema public grant all on sequences to warehouse;
+end $$;

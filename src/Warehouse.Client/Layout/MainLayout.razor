@@ -1,16 +1,24 @@
 ﻿@inherits LayoutComponentBase
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        <div class="topbar">
+            <span class="topbar-title">Gestión de Almacén</span>
+            <span class="topbar-status"><span class="status-dot"></span>En línea</span>
         </div>
 
-        <article class="content px-4">
+        <article class="content">
             @Body
         </article>
     </main>
+</div>
+
+<div id="blazor-error-ui">
+    Se ha producido un error.
+    <a href="" class="reload">Recargar</a>
+    <a class="dismiss">🗙</a>
 </div>

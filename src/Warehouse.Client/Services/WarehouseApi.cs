@@ -77,4 +77,41 @@ public class WarehouseApi
         var resp = await _http.PostAsJsonAsync($"/api/pickings/{id}/complete", req);
         return resp.IsSuccessStatusCode;
     }
+
+    // --- Ubicaciones -----------------------------------------------------
+
+    /// <summary>Ubica mercancía en un hueco. Devuelve la ubicación, o null + mensaje de error.</summary>
+    public async Task<(PlacementView? Result, string? Error)> PlaceStockAsync(PlaceStockRequest req)
+    {
+        var resp = await _http.PostAsJsonAsync("/api/locations/place", req);
+        if (resp.IsSuccessStatusCode)
+            return (await resp.Content.ReadFromJsonAsync<PlacementView>(), null);
+
+        string? error = null;
+        try { error = (await resp.Content.ReadFromJsonAsync<ApiError>())?.Error; } catch { }
+        return (null, error ?? $"Error {(int)resp.StatusCode}");
+    }
+
+    public async Task<List<PlacementView>> SearchStockAsync(string query) =>
+        await _http.GetFromJsonAsync<List<PlacementView>>($"/api/locations/search?q={Uri.EscapeDataString(query)}") ?? new();
+
+    public async Task<List<LocationSummary>> ListLocationsAsync() =>
+        await _http.GetFromJsonAsync<List<LocationSummary>>("/api/locations") ?? new();
+
+    public async Task<List<PlacementView>> GetBinAsync(string code) =>
+        await _http.GetFromJsonAsync<List<PlacementView>>($"/api/locations/{Uri.EscapeDataString(code)}/items") ?? new();
+
+    public async Task<bool> AdjustPlacementAsync(Guid id, decimal quantity)
+    {
+        var resp = await _http.PutAsJsonAsync($"/api/locations/placements/{id}", new AdjustPlacementRequest(quantity));
+        return resp.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> DeletePlacementAsync(Guid id)
+    {
+        var resp = await _http.DeleteAsync($"/api/locations/placements/{id}");
+        return resp.IsSuccessStatusCode;
+    }
+
+    private record ApiError(string? Error);
 }

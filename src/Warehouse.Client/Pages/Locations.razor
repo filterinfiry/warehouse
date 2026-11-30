@@ -1,0 +1,256 @@
+@page "/ubicaciones"
+@inject WarehouseApi Api
+@inject IJSRuntime JS
+
+<PageTitle>Ubicaciones</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>Ubicaciones</h1>
+        <p class="text-muted mb-0">Ubica mercancía en los huecos y localízala al instante por su referencia.</p>
+    </div>
+</div>
+
+<div class="loc-grid">
+
+    @* ---------------- UBICAR ---------------- *@
+    <section class="card-panel">
+        <header class="panel-head">
+            <span class="panel-icon panel-icon--place">⤓</span>
+            <div>
+                <h2>Ubicar mercancía</h2>
+                <p class="text-muted mb-0">Escanea o teclea la referencia y el hueco. El hueco se crea si no existe.</p>
+            </div>
+        </header>
+
+        <EditForm Model="_place" OnValidSubmit="DoPlace">
+            <div class="form-grid">
+                <div class="field">
+                    <label class="field-label">Referencia (código de producto)</label>
+                    <input class="form-control" @bind="_place.ProductCode" @ref="_firstField"
+                           placeholder="Ej. REF-600" />
+                </div>
+                <div class="field">
+                    <label class="field-label">Código de barras</label>
+                    <input class="form-control" @bind="_place.Barcode" placeholder="Escanear…" />
+                </div>
+                <div class="field field--wide">
+                    <label class="field-label">Descripción</label>
+                    <input class="form-control" @bind="_place.Description" placeholder="Descripción del artículo" />
+                </div>
+                <div class="field">
+                    <label class="field-label">Hueco *</label>
+                    <input class="form-control fw-bold" @bind="_place.LocationCode" placeholder="Ej. A-01-03" />
+                </div>
+                <div class="field">
+                    <label class="field-label">Zona</label>
+                    <input class="form-control" @bind="_place.Zone" placeholder="Opcional" />
+                </div>
+                <div class="field field--qty">
+                    <label class="field-label">Cantidad</label>
+                    <input type="number" step="any" class="form-control" @bind="_place.Quantity" />
+                </div>
+                <div class="field field--qty">
+                    <label class="field-label">Unidad</label>
+                    <input class="form-control" @bind="_place.Unit" placeholder="ud, caja…" />
+                </div>
+            </div>
+
+            <div class="panel-actions">
+                <button type="submit" class="btn btn-primary" disabled="@_placing">
+                    @(_placing ? "Guardando…" : "Ubicar")
+                </button>
+                @if (_placeMsg is not null)
+                {
+                    <span class="inline-msg @(_placeOk ? "inline-msg--ok" : "inline-msg--err")">@_placeMsg</span>
+                }
+            </div>
+        </EditForm>
+    </section>
+
+    @* ---------------- LOCALIZAR ---------------- *@
+    <section class="card-panel">
+        <header class="panel-head">
+            <span class="panel-icon panel-icon--find">🔍</span>
+            <div>
+                <h2>Localizar mercancía</h2>
+                <p class="text-muted mb-0">Busca por código de producto, código de barras o descripción.</p>
+            </div>
+        </header>
+
+        <div class="scan-bar">
+            <input class="form-control" @bind="_query" @bind:event="oninput"
+                   @onkeyup="OnSearchKey" placeholder="Escribe o escanea una referencia…" />
+            <button class="btn btn-primary" @onclick="DoSearch" disabled="@_searching">Buscar</button>
+        </div>
+
+        @if (_searching)
+        {
+            <p class="text-muted"><em>Buscando…</em></p>
+        }
+        else if (_searched && _results.Count == 0)
+        {
+            <div class="empty-state">Sin resultados para «@_lastQuery».</div>
+        }
+        else if (_results.Count > 0)
+        {
+            <p class="result-count">@_results.Count resultado(s)</p>
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr>
+                            <th>Hueco</th>
+                            <th>Referencia</th>
+                            <th>Descripción</th>
+                            <th class="text-end">Cantidad</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in _results)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="loc-chip">@r.LocationCode</span>
+                                    @if (!string.IsNullOrWhiteSpace(r.Zone))
+                                    {
+                                        <span class="loc-zone">@r.Zone</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="ref-main">@(r.ProductCode ?? "—")</div>
+                                    @if (!string.IsNullOrWhiteSpace(r.Barcode))
+                                    {
+                                        <div class="ref-sub">@r.Barcode</div>
+                                    }
+                                </td>
+                                <td>@r.Description</td>
+                                <td class="text-end"><strong>@r.Quantity.ToString("0.###")</strong> <span class="text-muted">@r.Unit</span></td>
+                                <td class="text-end">
+                                    <button class="btn-icon" title="Sacar del hueco" @onclick="() => Remove(r)">✕</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">Introduce una referencia para localizarla.</div>
+        }
+    </section>
+</div>
+
+@code {
+    private readonly PlaceModel _place = new();
+    private ElementReference _firstField;
+
+    private bool _placing;
+    private string? _placeMsg;
+    private bool _placeOk;
+
+    private string _query = "";
+    private string _lastQuery = "";
+    private List<PlacementView> _results = new();
+    private bool _searching;
+    private bool _searched;
+    private System.Threading.CancellationTokenSource? _debounce;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            try { await _firstField.FocusAsync(); } catch { }
+    }
+
+    private async Task DoPlace()
+    {
+        _placeMsg = null;
+        _placing = true;
+        var req = new PlaceStockRequest(
+            _place.LocationCode?.Trim() ?? "",
+            _place.ProductCode,
+            _place.Barcode,
+            _place.Description,
+            _place.Quantity,
+            _place.Unit,
+            _place.Zone);
+
+        var (result, error) = await Api.PlaceStockAsync(req);
+        _placing = false;
+
+        if (result is not null)
+        {
+            _placeOk = true;
+            _placeMsg = $"✓ {Describe(result)} en {result.LocationCode} (total {result.Quantity:0.###})";
+            // Limpia referencia y cantidad, conserva el hueco para ubicar varias cosas seguidas.
+            _place.ProductCode = _place.Barcode = _place.Description = _place.Unit = null;
+            _place.Quantity = 1;
+            try { await _firstField.FocusAsync(); } catch { }
+
+            // Si hay una búsqueda activa que coincide, refréscala.
+            if (_searched && !string.IsNullOrWhiteSpace(_lastQuery)) await DoSearch();
+        }
+        else
+        {
+            _placeOk = false;
+            _placeMsg = error ?? "No se pudo ubicar.";
+        }
+    }
+
+    private static string Describe(PlacementView p) =>
+        !string.IsNullOrWhiteSpace(p.Description) ? p.Description :
+        p.ProductCode ?? p.Barcode ?? "Mercancía";
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") { await DoSearch(); return; }
+
+        // Debounce ligero para búsqueda mientras se teclea.
+        _debounce?.Cancel();
+        _debounce = new System.Threading.CancellationTokenSource();
+        var token = _debounce.Token;
+        try
+        {
+            await Task.Delay(300, token);
+            if (!token.IsCancellationRequested) await DoSearch();
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private async Task DoSearch()
+    {
+        var q = _query.Trim();
+        if (string.IsNullOrWhiteSpace(q))
+        {
+            _results = new();
+            _searched = false;
+            return;
+        }
+
+        _searching = true;
+        _lastQuery = q;
+        _results = await Api.SearchStockAsync(q);
+        _searching = false;
+        _searched = true;
+    }
+
+    private async Task Remove(PlacementView p)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Sacar «{Describe(p)}» del hueco {p.LocationCode}?"))
+            return;
+        if (await Api.DeletePlacementAsync(p.Id))
+            _results.RemoveAll(x => x.Id == p.Id);
+    }
+
+    private class PlaceModel
+    {
+        public string? ProductCode { get; set; }
+        public string? Barcode { get; set; }
+        public string? Description { get; set; }
+        public string? LocationCode { get; set; }
+        public string? Zone { get; set; }
+        public decimal Quantity { get; set; } = 1;
+        public string? Unit { get; set; }
+    }
+}

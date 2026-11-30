@@ -119,3 +119,34 @@ public class PickingLine
     public string Description { get; set; } = "";
     public string? Unit { get; set; }
 }
+
+// ---------------------------------------------------------------------------
+// Ubicaciones — put-away y localización de mercancía por referencia
+// ---------------------------------------------------------------------------
+
+/// <summary>Hueco físico del almacén (estantería, nivel, zona…). Se identifica por su código.</summary>
+public class Location
+{
+    public Guid Id { get; set; }
+    public string Code { get; set; } = "";
+    public string? Zone { get; set; }
+    public string? Description { get; set; }
+    public bool Active { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>Mercancía ubicada en un hueco: una referencia con su cantidad.</summary>
+public class StockPlacement
+{
+    public Guid Id { get; set; }
+    public Guid LocationId { get; set; }
+
+    public string? ProductCode { get; set; }
+    public string? Barcode { get; set; }
+    public string Description { get; set; } = "";
+    public decimal Quantity { get; set; }
+    public string? Unit { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
