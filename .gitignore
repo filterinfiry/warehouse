@@ -15,6 +15,7 @@ publish/
 .vscode/
 
 # Entorno / secretos
+appsettings.local.json
 appsettings.*.local.json
 *.env
 .env

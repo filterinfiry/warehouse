@@ -10,6 +10,11 @@ public class WarehouseApi
 
     public WarehouseApi(HttpClient http) => _http = http;
 
+    // --- Usuarios (admin) ------------------------------------------------
+
+    public async Task<List<UserSummary>> ListUsersAsync() =>
+        await _http.GetFromJsonAsync<List<UserSummary>>("/api/users") ?? new();
+
     // --- Órdenes ---------------------------------------------------------
 
     public async Task<List<OrderSummary>> ListOrdersAsync() =>

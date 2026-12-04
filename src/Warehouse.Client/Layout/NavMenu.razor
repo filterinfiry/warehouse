@@ -1,47 +1,40 @@
-﻿@if (Variant == NavVariant.Sidebar)
-{
-    <div class="nav-brand">
-        <span class="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 21V8l9-5 9 5v13" /><path d="M3 21h18" /><path d="M9 21v-6h6v6" /><path d="M12 3v5" />
-            </svg>
-        </span>
-        <span class="brand-text">Almacén</span>
-    </div>
+﻿@using System.Security.Claims
 
-    <nav class="nav-list">
-        <p class="nav-section">Operaciones</p>
-        @foreach (var item in Items)
-        {
-            <NavLink class="nav-link" href="@item.Href" Match="@item.Match">
-                @((MarkupString)item.Icon)
-                <span>@item.Label</span>
-            </NavLink>
-        }
-    </nav>
-
-    <div class="nav-footer">Gestión de Almacén</div>
-}
-else
-{
-    <div class="bottom-list">
-        @foreach (var item in Items)
-        {
-            <NavLink class="bottom-link" href="@item.Href" Match="@item.Match">
-                @((MarkupString)item.Icon)
-                <span>@item.Short</span>
-            </NavLink>
-        }
-    </div>
-}
+<div class="@WrapClass">
+    @foreach (var item in Visible)
+    {
+        <NavLink class="@LinkClass" href="@item.Href" Match="@item.Match">
+            @((MarkupString)item.Icon)
+            <span>@(Variant == NavVariant.Bottom ? item.Short : item.Label)</span>
+        </NavLink>
+    }
+</div>
 
 @code {
-    public enum NavVariant { Sidebar, Bottom }
+    public enum NavVariant { Top, Bottom }
 
-    [Parameter] public NavVariant Variant { get; set; } = NavVariant.Sidebar;
+    [Parameter] public NavVariant Variant { get; set; } = NavVariant.Top;
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
-    private record NavItem(string Href, NavLinkMatch Match, string Label, string Short, string Icon);
+    private UserRole? _role;
+
+    private string WrapClass => Variant == NavVariant.Top ? "top-list" : "bottom-list";
+    private string LinkClass => Variant == NavVariant.Top ? "top-link" : "bottom-link";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _role = null;
+        if (AuthState is null) return;
+        var user = (await AuthState).User;
+        var roleStr = user.FindFirst(ClaimTypes.Role)?.Value;
+        if (Enum.TryParse<UserRole>(roleStr, out var role) && user.Identity?.IsAuthenticated == true)
+            _role = role;
+    }
+
+    private IEnumerable<NavItem> Visible =>
+        _role is UserRole r ? Items.Where(i => Permissions.CanSee(r, i.Section)) : Enumerable.Empty<NavItem>();
+
+    private record NavItem(string Href, NavLinkMatch Match, string Label, string Short, string Section, string Icon);
 
     private static readonly string IcoHome =
         "<svg viewBox=\"0 0 24 24\" class=\"nav-ico\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9.5 12 3l9 6.5V21H3z\"/><path d=\"M9 21v-7h6v7\"/></svg>";
@@ -52,10 +45,14 @@ else
     private static readonly string IcoLoc =
         "<svg viewBox=\"0 0 24 24\" class=\"nav-ico\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>";
 
+    private static readonly string IcoUsers =
+        "<svg viewBox=\"0 0 24 24\" class=\"nav-ico\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>";
+
     private static readonly NavItem[] Items =
     {
-        new("",            NavLinkMatch.All, "Inicio",            "Inicio",      IcoHome),
-        new("orders",      NavLinkMatch.Prefix, "Órdenes de carga","Órdenes",    IcoOrders),
-        new("ubicaciones", NavLinkMatch.Prefix, "Ubicaciones",    "Ubicaciones", IcoLoc),
+        new("",            NavLinkMatch.All,    "Inicio",           "Inicio",      Permissions.Home,      IcoHome),
+        new("orders",      NavLinkMatch.Prefix, "Órdenes de carga", "Órdenes",     Permissions.Orders,    IcoOrders),
+        new("ubicaciones", NavLinkMatch.Prefix, "Ubicaciones",      "Ubicaciones", Permissions.Locations, IcoLoc),
+        new("usuarios",    NavLinkMatch.Prefix, "Usuarios",         "Usuarios",    Permissions.Users,     IcoUsers),
     };
 }

@@ -1,0 +1,71 @@
+@page "/usuarios"
+@attribute [Authorize(Roles = "Admin")]
+@inject WarehouseApi Api
+
+<PageTitle>Usuarios</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>Usuarios</h1>
+        <p>Usuarios del sistema y su rol. Los permisos concretos de cada rol se definirán más adelante.</p>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <p class="text-muted"><em>Cargando…</em></p>
+}
+else if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+else
+{
+    <div class="card-panel">
+        <div class="table-wrap">
+            <table class="table align-middle table-cards">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Nombre</th>
+                        <th>Rol</th>
+                        <th class="text-center">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in _users)
+                    {
+                        <tr>
+                            <td data-label="Usuario"><strong>@u.Username</strong></td>
+                            <td data-label="Nombre">@u.DisplayName</td>
+                            <td data-label="Rol"><span class="role-chip">@Roles.Name(u.Role)</span></td>
+                            <td data-label="Estado" class="text-center">
+                                @if (u.Active)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private List<UserSummary> _users = new();
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _users = await Api.ListUsersAsync(); }
+        catch (Exception ex) { _error = "No se pudieron cargar los usuarios: " + ex.Message; }
+        finally { _loading = false; }
+    }
+}

@@ -1,84 +1,36 @@
-/* ============================  SIDEBAR  ============================ */
-.nav-brand {
+/* ============================  NAV SUPERIOR (web)  ============================ */
+.top-list {
     display: flex;
     align-items: center;
-    gap: .7rem;
-    height: 3.5rem;
-    padding: 0 1.15rem;
-    color: #fff;
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    gap: .35rem;
 }
 
-.brand-mark {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #14b8a6, #0d9488);
-    color: #fff;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, .4);
-}
-.brand-mark svg { width: 22px; height: 22px; }
-
-.brand-text {
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: -.01em;
-}
-
-.nav-section {
-    margin: 1rem .75rem .45rem;
-    font-size: .68rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: #64748b;
-}
-
-.nav-list {
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
-    padding: .5rem .7rem;
-}
-
-.nav-link {
-    display: flex;
+.top-link {
+    display: inline-flex;
     align-items: center;
-    gap: .75rem;
-    padding: .68rem .8rem;
-    border-radius: 11px;
-    color: #cbd5e1;
-    font-size: .94rem;
+    gap: .5rem;
+    padding: .5rem .9rem;
+    border-radius: 999px;
+    color: #475569;
+    font-size: .92rem;
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
     transition: background .15s ease, color .15s ease;
 }
-.nav-link:hover {
-    background: rgba(255, 255, 255, .07);
-    color: #fff;
+.top-link:hover {
+    background: #f1f5f9;
+    color: var(--ink, #0f172a);
 }
-.nav-link.active {
-    background: linear-gradient(135deg, rgba(20, 184, 166, .22), rgba(13, 148, 136, .32));
-    color: #fff;
-    box-shadow: inset 3px 0 0 #2dd4bf;
-}
-
-::deep .nav-ico {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    opacity: .95;
+.top-link.active {
+    background: var(--brand-soft, #f0fdfa);
+    color: var(--brand-dark, #0f766e);
 }
 
-.nav-footer {
-    margin-top: auto;
-    padding: 1rem 1.15rem;
-    border-top: 1px solid rgba(255, 255, 255, .08);
-    font-size: .72rem;
-    color: #475569;
+::deep .top-link .nav-ico {
+    width: 18px;
+    height: 18px;
+    opacity: .9;
 }
 
 /* ============================  BARRA INFERIOR (móvil)  ============================ */
@@ -95,7 +47,7 @@
     align-items: center;
     justify-content: center;
     gap: .2rem;
-    padding: .6rem .25rem .55rem;
+    padding: .55rem .25rem .5rem;
     min-height: 56px;
     color: #64748b;
     font-size: .72rem;
@@ -114,9 +66,7 @@
     background: transparent;
     transition: background .15s ease;
 }
-.bottom-link.active {
-    color: var(--brand, #0d9488);
-}
+.bottom-link.active { color: var(--brand, #0d9488); }
 .bottom-link.active::before { background: var(--brand, #0d9488); }
 .bottom-link:active { background: rgba(13, 148, 136, .06); }
 

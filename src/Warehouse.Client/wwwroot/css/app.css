@@ -366,6 +366,71 @@ code { color: #be185d; }
     .page-head .badge { align-self: flex-start; }
 }
 
+/* =======================  Autenticación  ======================= */
+
+/* Barra superior: usuario + logout */
+.topbar-user { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+.user-chip { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+.user-name { font-size: .88rem; font-weight: 700; color: var(--ink); }
+.user-role { font-size: .72rem; font-weight: 600; color: var(--brand-dark); }
+.btn-logout {
+    display: inline-grid; place-items: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
+    cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.btn-logout:hover { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+.role-chip {
+    display: inline-block; font-weight: 600; font-size: .82rem;
+    background: var(--brand-soft-2); color: var(--brand-darker);
+    padding: .2rem .6rem; border-radius: 999px;
+}
+
+/* Pantalla de login */
+.auth-shell {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background:
+        radial-gradient(1100px 500px at 50% -10%, rgba(13, 148, 136, .14), transparent 60%),
+        var(--canvas);
+}
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 1.9rem 1.7rem;
+}
+.login-brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 1.6rem; }
+.login-brand .brand-mark {
+    display: grid; place-items: center;
+    width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0;
+    background: linear-gradient(135deg, #14b8a6, #0d9488); color: #fff;
+    box-shadow: 0 6px 16px rgba(13, 148, 136, .4);
+}
+.login-brand .brand-mark svg { width: 26px; height: 26px; }
+.login-brand h1 { font-size: 1.25rem; margin: 0; }
+.login-brand p { margin: .1rem 0 0; font-size: .88rem; }
+.login-field { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
+.login-hint { font-size: .78rem; text-align: center; margin: 1.1rem 0 0; }
+.login-hint code { color: var(--brand-dark); background: var(--brand-soft); padding: .05rem .35rem; border-radius: 5px; }
+
+/* Estados de acceso */
+.access-denied { text-align: center; padding: 3rem 1rem; }
+.access-denied .btn { margin-top: 1rem; }
+.auth-checking { padding: 2rem; text-align: center; color: var(--muted); }
+
+/* En móvil el rol se oculta para ahorrar espacio en la barra */
+@media (max-width: 420px) {
+    .user-role { display: none; }
+    .user-name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
 /* =======================  Blazor (boilerplate)  ======================= */
 #blazor-error-ui {
     background: #fffbeb;

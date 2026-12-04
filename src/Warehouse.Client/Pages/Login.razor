@@ -1,0 +1,93 @@
+@page "/login"
+@layout LoginLayout
+@attribute [AllowAnonymous]
+@inject AuthStateProvider Auth
+@inject NavigationManager Nav
+
+<PageTitle>Acceso — Gestión de Almacén</PageTitle>
+
+<div class="login-card">
+    <div class="login-brand">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 21V8l9-5 9 5v13" /><path d="M3 21h18" /><path d="M9 21v-6h6v6" /><path d="M12 3v5" />
+            </svg>
+        </span>
+        <div>
+            <h1>Gestión de Almacén</h1>
+            <p class="text-muted">Accede con tu usuario</p>
+        </div>
+    </div>
+
+    <EditForm Model="_model" OnValidSubmit="DoLogin">
+        <div class="login-field">
+            <label class="field-label" for="user">Usuario</label>
+            <input id="user" class="form-control" @bind="_model.Username" @ref="_userRef"
+                   autocomplete="username" placeholder="admin" />
+        </div>
+        <div class="login-field">
+            <label class="field-label" for="pass">Contraseña</label>
+            <input id="pass" type="password" class="form-control" @bind="_model.Password"
+                   autocomplete="current-password" placeholder="••••••••" />
+        </div>
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-danger py-2">@_error</div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-lg w-100" disabled="@_busy">
+            @(_busy ? "Entrando…" : "Entrar")
+        </button>
+    </EditForm>
+
+    <p class="login-hint text-muted">
+        Usuarios de prueba: <code>admin</code> · <code>supervisor</code> · <code>operario</code> · <code>lectura</code>
+    </p>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private readonly Model _model = new();
+    private ElementReference _userRef;
+    private bool _busy;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        // Si ya hay sesión, no mostrar el login.
+        if (Auth.CurrentUser is not null)
+            Nav.NavigateTo(Target(), replace: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            try { await _userRef.FocusAsync(); } catch { }
+    }
+
+    private async Task DoLogin()
+    {
+        _busy = true; _error = null;
+        var (ok, error) = await Auth.LoginAsync(_model.Username?.Trim() ?? "", _model.Password ?? "");
+        _busy = false;
+
+        if (ok) Nav.NavigateTo(Target(), replace: true);
+        else _error = error;
+    }
+
+    private string Target()
+    {
+        if (string.IsNullOrWhiteSpace(ReturnUrl)) return "";
+        var decoded = Uri.UnescapeDataString(ReturnUrl);
+        return decoded.StartsWith("login", StringComparison.OrdinalIgnoreCase) ? "" : decoded;
+    }
+
+    private class Model
+    {
+        public string? Username { get; set; }
+        public string? Password { get; set; }
+    }
+}

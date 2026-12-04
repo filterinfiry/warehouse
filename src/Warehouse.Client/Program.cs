@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Warehouse.Client;
@@ -13,4 +14,14 @@ builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(apiBase) 
 
 builder.Services.AddScoped<WarehouseApi>();
 
-await builder.Build().RunAsync();
+// Autenticación
+builder.Services.AddAuthorizationCore();
+builder.Services.AddScoped<AuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthStateProvider>());
+
+var host = builder.Build();
+
+// Cargar el token guardado antes del primer render.
+await host.Services.GetRequiredService<AuthStateProvider>().InitializeAsync();
+
+await host.RunAsync();

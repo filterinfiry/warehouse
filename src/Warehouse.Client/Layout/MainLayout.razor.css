@@ -1,37 +1,63 @@
 .shell {
-    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-}
-
-.main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
     background: var(--canvas, #f4f6f8);
 }
 
-/* Barra superior */
+/* ---------------------------  Barra superior  --------------------------- */
 .topbar {
-    height: 3.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 1.1rem;
-    background: rgba(255, 255, 255, .85);
-    backdrop-filter: saturate(180%) blur(8px);
-    border-bottom: 1px solid var(--border, #e6ebf0);
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid var(--border, #e6ebf0);
 }
 
-.topbar-title {
-    font-weight: 700;
-    letter-spacing: -.01em;
+.topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 3.75rem;
+    padding: 0 1.1rem;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    text-decoration: none;
     color: var(--ink, #0f172a);
+    flex-shrink: 0;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(13, 148, 136, .35);
+}
+.brand-mark svg { width: 21px; height: 21px; }
+
+.brand-text {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+
+.top-nav {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
 }
 
 .topbar-status {
@@ -41,6 +67,7 @@
     font-size: .8rem;
     font-weight: 500;
     color: #64748b;
+    flex-shrink: 0;
 }
 
 .status-dot {
@@ -51,50 +78,36 @@
     box-shadow: 0 0 0 3px rgba(22, 163, 74, .16);
 }
 
+/* ---------------------------  Contenido  --------------------------- */
 .content {
-    padding: 1.4rem 1.1rem;
-    /* Hueco para la barra inferior en móvil */
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
     width: 100%;
     max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.6rem 1.5rem 2.5rem;
 }
 
-/* La barra inferior sólo existe en móvil */
+/* ---------------------------  Barra inferior (móvil)  --------------------------- */
 .bottom-nav {
     position: fixed;
     bottom: 0; left: 0; right: 0;
-    z-index: 30;
-    background: rgba(255, 255, 255, .92);
+    z-index: 40;
+    background: rgba(255, 255, 255, .94);
     backdrop-filter: saturate(180%) blur(10px);
     border-top: 1px solid var(--border, #e6ebf0);
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Escritorio: sidebar lateral, sin barra inferior */
-@media (min-width: 768px) {
-    .shell { flex-direction: row; }
-
-    .sidebar {
-        width: 258px;
-        flex-shrink: 0;
-        height: 100dvh;
-        position: sticky;
-        top: 0;
-        display: flex;
-        flex-direction: column;
-        background: linear-gradient(180deg, #0f172a 0%, #111c32 100%);
-        box-shadow: 1px 0 0 rgba(15, 23, 42, .08);
-        overflow-y: auto;
-    }
-
+/* Móvil: la barra superior sólo muestra marca + estado; navegación abajo */
+@media (max-width: 767.98px) {
+    .top-nav { display: none; }
+    .topbar-inner { justify-content: space-between; gap: .75rem; }
     .content {
-        padding: 2rem 2.5rem 3rem;
+        padding: 1.3rem 1.05rem;
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
     }
-
-    .bottom-nav { display: none; }
 }
 
-/* Móvil: el sidebar lateral se oculta (lo sustituye la barra inferior) */
-@media (max-width: 767.98px) {
-    .sidebar { display: none; }
+/* Escritorio: navegación arriba, sin barra inferior */
+@media (min-width: 768px) {
+    .bottom-nav { display: none; }
 }
