@@ -1,51 +1,61 @@
-﻿<div class="nav-brand">
-    <span class="brand-mark">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 21V8l9-5 9 5v13" />
-            <path d="M3 21h18" />
-            <path d="M9 21v-6h6v6" />
-            <path d="M12 3v5" />
-        </svg>
-    </span>
-    <span class="brand-text">Almacén</span>
-    <button title="Menú" class="nav-toggler" @onclick="ToggleNavMenu" aria-label="Abrir menú">
-        <span></span><span></span><span></span>
-    </button>
-</div>
+﻿@if (Variant == NavVariant.Sidebar)
+{
+    <div class="nav-brand">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 21V8l9-5 9 5v13" /><path d="M3 21h18" /><path d="M9 21v-6h6v6" /><path d="M12 3v5" />
+            </svg>
+        </span>
+        <span class="brand-text">Almacén</span>
+    </div>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="CollapseOnMobile">
     <nav class="nav-list">
         <p class="nav-section">Operaciones</p>
-
-        <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-            <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V21H3z"/><path d="M9 21v-7h6v7"/></svg>
-            <span>Inicio</span>
-        </NavLink>
-
-        <NavLink class="nav-link" href="orders">
-            <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-            <span>Órdenes de carga</span>
-        </NavLink>
-
-        <NavLink class="nav-link" href="ubicaciones">
-            <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Ubicaciones</span>
-        </NavLink>
+        @foreach (var item in Items)
+        {
+            <NavLink class="nav-link" href="@item.Href" Match="@item.Match">
+                @((MarkupString)item.Icon)
+                <span>@item.Label</span>
+            </NavLink>
+        }
     </nav>
 
     <div class="nav-footer">Gestión de Almacén</div>
-</div>
+}
+else
+{
+    <div class="bottom-list">
+        @foreach (var item in Items)
+        {
+            <NavLink class="bottom-link" href="@item.Href" Match="@item.Match">
+                @((MarkupString)item.Icon)
+                <span>@item.Short</span>
+            </NavLink>
+        }
+    </div>
+}
 
 @code {
-    private bool collapseNavMenu = true;
+    public enum NavVariant { Sidebar, Bottom }
 
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    [Parameter] public NavVariant Variant { get; set; } = NavVariant.Sidebar;
 
-    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
+    private record NavItem(string Href, NavLinkMatch Match, string Label, string Short, string Icon);
 
-    private void CollapseOnMobile() => collapseNavMenu = true;
+    private static readonly string IcoHome =
+        "<svg viewBox=\"0 0 24 24\" class=\"nav-ico\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9.5 12 3l9 6.5V21H3z\"/><path d=\"M9 21v-7h6v7\"/></svg>";
+
+    private static readonly string IcoOrders =
+        "<svg viewBox=\"0 0 24 24\" class=\"nav-ico\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 6h13\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M3 6h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/></svg>";
+
+    private static readonly string IcoLoc =
+        "<svg viewBox=\"0 0 24 24\" class=\"nav-ico\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>";
+
+    private static readonly NavItem[] Items =
+    {
+        new("",            NavLinkMatch.All, "Inicio",            "Inicio",      IcoHome),
+        new("orders",      NavLinkMatch.Prefix, "Órdenes de carga","Órdenes",    IcoOrders),
+        new("ubicaciones", NavLinkMatch.Prefix, "Ubicaciones",    "Ubicaciones", IcoLoc),
+    };
 }

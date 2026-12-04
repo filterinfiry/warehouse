@@ -9,21 +9,33 @@
 
 <div class="module-grid">
     <div class="module-card">
-        <div class="module-icon">✓</div>
+        <div class="module-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" />
+            </svg>
+        </div>
         <h3>Verificación de recepción</h3>
         <p>Comprueba que el pedido recibido es correcto: marca cada línea, anota observaciones y recoge las firmas del supervisor y del transportista.</p>
         <a class="btn btn-primary" href="/orders?flow=verification">Empezar verificación</a>
     </div>
 
     <div class="module-card">
-        <div class="module-icon">▤</div>
+        <div class="module-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7.5 4.27 9 5.15" /><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" />
+            </svg>
+        </div>
         <h3>Preparación de pedido</h3>
         <p>Prepara el pedido escaneando códigos de barras. Cada escaneo válido marca el producto como cargado; te avisa si algo no pertenece al pedido.</p>
         <a class="btn btn-primary" href="/orders?flow=picking">Empezar preparación</a>
     </div>
 
     <div class="module-card">
-        <div class="module-icon">📍</div>
+        <div class="module-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+            </svg>
+        </div>
         <h3>Ubicaciones</h3>
         <p>Ubica la mercancía en los huecos del almacén y localízala al instante buscando por código de producto, código de barras o descripción.</p>
         <a class="btn btn-primary" href="/ubicaciones">Ubicar / localizar</a>
@@ -31,5 +43,5 @@
 </div>
 
 <div class="mt-4">
-    <a href="/orders" class="link-secondary">Ver todas las órdenes de carga →</a>
+    <a href="/orders">Ver todas las órdenes de carga →</a>
 </div>

@@ -36,37 +36,41 @@ else
         }
     }
 
-    <table class="table align-middle mt-3">
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th class="text-center">Progreso</th>
-                <th style="width:35%">Observación</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var l in _session.Lines)
-            {
-                <tr class="@RowClass(l.Status)">
-                    <td>
-                        <strong>@l.Description</strong>
-                        <div class="text-muted small">@l.ProductCode @(l.Barcode is null ? "" : $"· {l.Barcode}")</div>
-                    </td>
-                    <td class="text-center text-nowrap">
-                        <span class="fw-semibold">@l.LoadedQuantity.ToString("0.##") / @l.RequiredQuantity.ToString("0.##")</span>
-                        <span class="text-muted">@l.Unit</span>
-                        @if (l.Status == PickingLineStatus.Over) { <span class="badge bg-danger ms-1">Exceso</span> }
-                        else if (l.Status == PickingLineStatus.Loaded) { <span class="badge bg-success ms-1">✓</span> }
-                    </td>
-                    <td>
-                        <input class="form-control form-control-sm" placeholder="Observación…"
-                               value="@l.Observation" disabled="@_locked"
-                               @onchange="e => SaveLine(l, e.Value?.ToString())" />
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="card-panel mt-3">
+        <div class="table-wrap">
+            <table class="table align-middle table-cards">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Progreso</th>
+                        <th style="width:35%">Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in _session.Lines)
+                    {
+                        <tr class="@RowClass(l.Status)">
+                            <td data-label="Producto" class="cell-block">
+                                <strong>@l.Description</strong>
+                                <div class="text-muted small">@l.ProductCode @(l.Barcode is null ? "" : $"· {l.Barcode}")</div>
+                            </td>
+                            <td data-label="Progreso" class="text-center text-nowrap">
+                                <span class="fw-semibold">@l.LoadedQuantity.ToString("0.##") / @l.RequiredQuantity.ToString("0.##")</span>
+                                <span class="text-muted">@l.Unit</span>
+                                @if (l.Status == PickingLineStatus.Over) { <span class="badge bg-danger ms-1">Exceso</span> }
+                                else if (l.Status == PickingLineStatus.Loaded) { <span class="badge bg-success ms-1">✓</span> }
+                            </td>
+                            <td data-label="Observación" class="cell-block">
+                                <input class="form-control form-control-sm" placeholder="Observación…"
+                                       value="@l.Observation" disabled="@_locked"
+                                       @onchange="e => SaveLine(l, e.Value?.ToString())" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 
     <div class="mb-3">
         <label class="form-label fw-semibold">Observaciones</label>
@@ -95,7 +99,7 @@ else
     }
     else
     {
-        <div><label class="fw-semibold">Preparador:</label> @_session.PreparerName
+        <div class="sign-done"><label class="fw-semibold">Preparador:</label> @_session.PreparerName
             @if (_session.PreparerSignature is not null) { <img class="sig-img" src="@_session.PreparerSignature" /> }
         </div>
     }
